@@ -976,6 +976,10 @@ def create_book_on_upload(modify_date, meta):
 
 
 def file_handling_on_upload(requested_file):
+    # strip folder path that browsers include when uploading via webkitdirectory
+    if requested_file and ('/' in requested_file.filename or '\\' in requested_file.filename):
+        requested_file.filename = requested_file.filename.replace('\\', '/').rsplit('/', 1)[-1]
+
     # check if file extension is correct
     allowed_extensions = config.config_upload_formats.split(',')
     if requested_file:

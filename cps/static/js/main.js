@@ -186,6 +186,34 @@ $("#btn-upload-format").change(function() {
     $("#form-upload-format").submit();
 });
 
+$("#btn-folder-upload").change(function() {
+    var files = this.files;
+    if (!files.length) return;
+
+    var fallbackExts = [".epub", ".pdf", ".mobi", ".azw", ".azw3", ".cbz", ".cbr",
+                        ".fb2", ".lit", ".djvu", ".doc", ".docx", ".rtf", ".txt",
+                        ".lrf", ".lrx", ".pdb", ".prc", ".rb", ".snb", ".tcr"];
+
+    // Use server-configured formats if available and specific, otherwise fallback list
+    var serverFormats = (typeof calibreAcceptFormats !== "undefined" &&
+                         calibreAcceptFormats.length && calibreAcceptFormats[0] !== "")
+        ? calibreAcceptFormats.map(function(f) { return "." + f.toLowerCase(); })
+        : fallbackExts;
+
+    var dt = new DataTransfer();
+    for (var i = 0; i < files.length; i++) {
+        var ext = "." + files[i].name.split(".").pop().toLowerCase();
+        if (serverFormats.indexOf(ext) !== -1) {
+            dt.items.add(files[i]);
+        }
+    }
+
+    if (dt.files.length > 0) {
+        $("#btn-upload")[0].files = dt.files;
+        $("#form-upload").submit();
+    }
+});
+
 
 $("#form-upload").uploadprogress({
     redirect_url: getPath() + "/",
